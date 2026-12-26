@@ -3,7 +3,9 @@ import os
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
-AUDIO_FILE = "sample.mp3"
+INPUT_DIR = "input"
+
+AUDIO_FILE = INPUT_DIR + "/" + "sample2.mp3"
 SAMPLE_RATE = None
 N_FFT = 8192
 HOP_LENGTH = 512
@@ -98,9 +100,29 @@ for note in filtered_candidates[:50]:
         f"Duration: {duration:.2f}s"
     )
     
+from transcription.note_detection import remove_likely_harmonics
+
+confident_notes = [
+    note for note in note_candidates
+    if note["confidence"] >= 0.08
+]
+
+cleaned_notes = remove_likely_harmonics(confident_notes)
+
+final_notes = [
+    note for note in confident_notes
+    if note["end"] - note["start"] >= 0.10
+]
+
+print("Original candidates:", len(note_candidates))
+print("After confidence filtering:", len(confident_notes))
+print("After harmonic filtering:", len(cleaned_notes))
+print("Final candidates:", len(final_notes))
+    
 from transcription.midi import export_midi
 
 export_midi(
-    note_candidates,
-    "downloads/test.mid"
+    final_notes,
+    "downloads/test2_v2.mid",
+    min_duration=0.20
 )

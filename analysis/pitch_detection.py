@@ -17,6 +17,7 @@ def frequency_to_note(frequency):
 def detect_peaks(magnitude, frequencies, frame_index):
 
     spectrum = magnitude[:, frame_index]
+    max_strength = np.max(spectrum)
 
     peaks, properties = find_peaks(
         spectrum,
@@ -40,7 +41,8 @@ def detect_peaks(magnitude, frequencies, frame_index):
         results.append({
             "frequency": frequency,
             "note": frequency_to_note(frequency),
-            "strength": strength
+            "strength": strength,
+            "confidence": strength / max_strength
         })
 
     return results
